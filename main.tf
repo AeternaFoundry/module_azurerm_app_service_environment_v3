@@ -18,5 +18,15 @@ resource "azurerm_app_service_environment_v3" "app_service_environment_v3s" {
       value = cluster_setting.value.value
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
