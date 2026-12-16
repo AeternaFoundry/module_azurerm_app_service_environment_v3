@@ -86,6 +86,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_service_environment_v3s : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_environment_v3s : (
         v.cluster_setting == null || alltrue([for item in v.cluster_setting : (length(item.name) > 0)])
       )
     ])
@@ -105,7 +113,7 @@ EOT
         v.internal_load_balancing_mode == null || (contains(["None", "Web, Publishing"], v.internal_load_balancing_mode))
       )
     ])
-    error_message = "must be one of: None, Web, Publishing"
+    error_message = "must be one of: \"None\", \"Web, Publishing\""
   }
   validation {
     condition = alltrue([
@@ -115,6 +123,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
